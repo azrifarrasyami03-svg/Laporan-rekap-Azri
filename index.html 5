@@ -1,78 +1,497 @@
-* { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
-body { background: var(--bg-page); margin: 0; padding: 12px; color: var(--text-main); }
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap Kerja PLB NET</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --navy: #0B2559;
+      --navy-dark: #07193D;
+      --gold: #F5A623;
+      --gold-hover: #E09212;
+      --bg: #F4F6FA;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --text: #0F172A;
+    }
 
-#splashScreen {
-  position: fixed;
-  inset: 0;
-  background: #FFFFFF;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  transition: opacity 0.45s ease, visibility 0.45s ease;
-}
-#splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
 
-.splash-logo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: splashPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes splashPop {
-  0% { opacity: 0; transform: scale(0.88) translateY(8px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
+    /* LAYAR LOGIN */
+    .login-wrap {
+      max-width: 380px;
+      margin: 48px auto;
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(11, 37, 89, 0.12);
+    }
+    .login-head {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 18px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    .login-head h2 { margin: 0; font-size: 18px; }
+    .login-head p { margin: 4px 0 0; font-size: 11px; color: var(--gold); font-weight: 700; letter-spacing: 0.5px; }
+    .login-body { padding: 18px; }
 
-.splash-bar { width: 140px; height: 4px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 16px; }
-.splash-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, var(--plb-navy), var(--plb-gold)); transform-origin: left; animation: loadBar 0.9s ease-in-out forwards; }
-@keyframes loadBar { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+    /* APLIKASI UTAMA */
+    .app-wrap { display: none; max-width: 920px; margin: 0 auto; flex-direction: column; gap: 16px; }
+    .app-wrap.active { display: flex; }
 
-.app-wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; opacity: 0; transform: translateY(10px); transition: opacity 0.45s ease, transform 0.45s ease; }
-.app-wrap.show { opacity: 1; transform: translateY(0); }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(11, 37, 89, 0.08);
+    }
+    .top-bar {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 4px solid var(--gold);
+    }
+    .top-bar h1 { margin: 0; font-size: 16px; }
+    .top-bar small { color: var(--gold); font-weight: 600; }
 
-.card { background: var(--card-bg); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(11, 37, 89, 0.08); }
-.header { background: var(--plb-navy); color: #FFFFFF; padding: 15px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 4px solid var(--plb-gold); }
-.brand-wrap { display: flex; align-items: center; gap: 12px; }
-.brand-box { background: #FFFFFF; padding: 6px 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.header-title h1 { margin: 0; font-size: 17px; font-weight: 700; }
-.header-title p { margin: 2px 0 0; font-size: 11px; color: var(--plb-gold); font-weight: 600; letter-spacing: 0.5px; }
+    .pad { padding: 16px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #FFFFFF;
+      color: var(--text);
+    }
+    textarea.wa-input {
+      min-height: 120px;
+      background: #F8FAFC;
+      border: 2px dashed var(--navy);
+      font-family: monospace;
+      font-size: 13px;
+    }
 
-.body-pad { padding: 16px; }
-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--plb-navy); }
-textarea, input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; margin-bottom: 12px; background: #FFFFFF; color: var(--text-main); }
-textarea:focus, input:focus, select:focus { outline: none; border-color: var(--plb-navy); box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.25); }
-.wa-box { background: #F8FAFC; border: 2px dashed var(--plb-navy); min-height: 125px; font-family: monospace; font-size: 13px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: var(--navy-dark); flex: 1; }
+    .btn-gold:hover { background: var(--gold-hover); }
+    .btn-navy { background: var(--navy); color: #FFFFFF; }
+    .btn-light { background: #E2E8F0; color: var(--navy); }
 
-.preview-box { background: #F8FAFC; border: 1px solid #E2E8F0; padding: 14px; border-radius: 10px; }
-.badge { display: inline-block; background: var(--plb-gold-soft); color: var(--plb-navy); border: 1px solid var(--plb-gold); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    .err-msg { color: #B91C1C; font-size: 12px; font-weight: 700; margin-bottom: 10px; display: none; }
+    .ok-msg {
+      background: #DCFCE7;
+      color: #166534;
+      border: 1px solid #86EFAC;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 10px;
+      display: none;
+    }
 
-.btn-row { display: flex; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
-button { padding: 11px 15px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
-.btn-primary { background: var(--plb-gold); color: var(--plb-navy-dark); flex: 1; }
-.btn-primary:hover { background: var(--plb-gold-hover); }
-.btn-secondary { background: #E2E8F0; color: var(--plb-navy); }
-.btn-navy { background: var(--plb-navy); color: #FFFFFF; }
+    /* TABEL REKAP */
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 980px; }
+    th {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 9px 8px;
+      text-align: left;
+      white-space: nowrap;
+      border-right: 1px solid rgba(255,255,255,0.12);
+    }
+    td {
+      padding: 8px;
+      border-bottom: 1px solid #E2E8F0;
+      border-right: 1px solid #F1F5F9;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #F8FAFC; }
 
-.alert { padding: 11px 13px; border-radius: 8px; margin-top: 12px; font-size: 13px; font-weight: 600; display: none; background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    /* DIAGRAM DI UJUNG */
+    .chart-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .chart-box h3 { margin: 0 0 10px; font-size: 14px; color: var(--navy); }
+    .canvas-wrap { position: relative; height: 220px; width: 100%; }
+  </style>
+</head>
+<body>
 
-.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-@media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
-.stat-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid var(--plb-navy); border-radius: 10px; padding: 10px 12px; }
-.stat-box.gold { border-left-color: var(--plb-gold); }
-.stat-num { font-size: 20px; font-weight: 800; color: var(--plb-navy); }
-.stat-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  <!-- HALAMAN LOGIN -->
+  <div class="login-wrap" id="loginScreen">
+    <div class="login-head">
+      <h2>PLB NET REKAP</h2>
+      <p>INTERNET CHANGE YOUR LIFE</p>
+    </div>
+    <div class="login-body">
+      <label for="loginUser">Username</label>
+      <input type="text" id="loginUser" placeholder="Masukkan username">
 
-.chart-section-title { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: var(--plb-navy); }
-.chart-sub { margin: 0 0 14px; font-size: 12px; color: var(--text-muted); }
-.chart-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-.chart-card h3 { margin: 0 0 10px; font-size: 14px; color: var(--plb-navy); }
-.chart-canvas-wrap { position: relative; height: 230px; width: 100%; }
+      <label for="loginPass">Password</label>
+      <input type="password" id="loginPass" placeholder="Masukkan password">
 
-.history-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
-.history-item { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
-.history-top { display: flex; justify-content: space-between; font-weight: 700; color: var(--plb-navy); margin-bottom: 4px; }
-.history-meta { font-size: 12px; color: var(--text-muted); }
+      <div class="err-msg" id="loginErr">Username atau password salah.</div>
+      <button type="button" class="btn-gold" style="width:100%;" onclick="doLogin()">Masuk</button>
+    </div>
+  </div>
+
+  <!-- APLIKASI REKAP -->
+  <div class="app-wrap" id="appScreen">
+    <div class="card">
+      <div class="top-bar">
+        <div>
+          <h1>Rekap Laporan PLB NET</h1>
+          <small>Login: Azri farrasyami</small>
+        </div>
+        <button type="button" class="btn-light" onclick="logout()">Keluar</button>
+      </div>
+
+      <div class="pad">
+        <label for="waRaw">Tempel Laporan WA (lalu klik Proses & Masukkan ke Tabel):</label>
+        <textarea id="waRaw" class="wa-input" placeholder="Tempel teks laporan Maintenance, PSB, After Sales, atau ODP di sini..."></textarea>
+
+        <div class="btn-row">
+          <button type="button" class="btn-light" onclick="document.getElementById('waRaw').value=''">Bersihkan</button>
+          <button type="button" class="btn-gold" onclick="prosesDanSimpan()">Proses & Masukkan ke Tabel</button>
+        </div>
+
+        <div class="ok-msg" id="okMsg"></div>
+      </div>
+    </div>
+
+    <!-- TABEL SUSUNAN REKAP -->
+    <div class="card">
+      <div class="pad">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <h2 style="margin:0; font-size:16px; color:var(--navy);">Tabel Rekap Laporan</h2>
+          <div class="btn-row" style="margin:0;">
+            <button type="button" class="btn-navy" onclick="salinTabel()">Salin Tabel</button>
+            <button type="button" class="btn-light" onclick="hapusSemua()">Hapus Semua</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>Waktu</th>
+                <th>ID / Ticket</th>
+                <th>Nama Pelanggan</th>
+                <th>Koordinat</th>
+                <th>No. HP</th>
+                <th>Jenis Layanan</th>
+                <th>Detail Aktivitas</th>
+                <th>Status</th>
+                <th>Material</th>
+                <th>Kendala</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="rekapBody">
+              <tr>
+                <td colspan="13" style="text-align:center; color:#64748B;">Belum ada data laporan. Tempel teks WA di atas.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DI UJUNG: 3 DIAGRAM -->
+    <div class="card" id="bagianDiagram">
+      <div class="pad">
+        <h2 style="margin:0 0 12px; font-size:16px; color:var(--navy);">Diagram Rekap</h2>
+
+        <div class="chart-box">
+          <h3>1. Diagram Lingkaran (Persentase Jenis Layanan)</h3>
+          <div class="canvas-wrap"><canvas id="pieChart"></canvas></div>
+        </div>
+
+        <div class="chart-box">
+          <h3>2. Diagram Batang (Jumlah per Jenis Layanan)</h3>
+          <div class="canvas-wrap"><canvas id="barChart"></canvas></div>
+        </div>
+
+        <div class="chart-box">
+          <h3>3. Diagram Kumulatif (Naik dari Bawah ke Atas)</h3>
+          <div class="canvas-wrap"><canvas id="lineChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AUTH_USER = 'Azri farrasyami';
+    const AUTH_PASS = '23032008';
+    const DATA_KEY = 'plb_simple_rekap_rows_v1';
+    const SESSION_KEY = 'plb_simple_logged_in_v1';
+
+    let rows = [];
+    let pieChart, barChart, lineChart;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try { rows = JSON.parse(localStorage.getItem(DATA_KEY)) || []; } catch (e) { rows = []; }
+      initCharts();
+
+      if (localStorage.getItem(SESSION_KEY) === '1') {
+        showApp();
+      }
+    });
+
+    function doLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value.trim();
+      if (u === AUTH_USER && p === AUTH_PASS) {
+        localStorage.setItem(SESSION_KEY, '1');
+        document.getElementById('loginErr').style.display = 'none';
+        showApp();
+      } else {
+        document.getElementById('loginErr').style.display = 'block';
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('appScreen').classList.remove('active');
+      document.getElementById('loginScreen').style.display = 'block';
+      document.getElementById('loginPass').value = '';
+    }
+
+    function showApp() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appScreen').classList.add('active');
+      renderTableAndCharts();
+    }
+
+    const bulanMap = {
+      'januari': '01', 'februari': '02', 'maret': '03', 'april': '04',
+      'mei': '05', 'juni': '06', 'juli': '07', 'agustus': '08',
+      'september': '09', 'oktober': '10', 'november': '11', 'desember': '12'
+    };
+
+    function formatTanggalIndo(str) {
+      if (!str) return '';
+      const m = str.trim().toLowerCase().match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+      if (m && bulanMap[m[2]]) return `${m[1].padStart(2, '0')}/${bulanMap[m[2]]}/${m[3]}`;
+      return str.trim();
+    }
+
+    function pick(text, regex) {
+      const m = text.match(regex);
+      return m && m[1] ? m[1].trim() : '';
+    }
+
+    function pickMaterial(text) {
+      const m = text.match(/Material\s*([\s\S]*?)(?:={3,}|Keterangan\s*:|$)/i);
+      if (!m || !m[1]) return '-';
+      const list = m[1].split('\n').map(x => x.replace(/^[-•*]\s*/, '').trim()).filter(x => x && x !== '-');
+      return list.length ? list.join(', ') : '-';
+    }
+
+    function prosesDanSimpan() {
+      const raw = document.getElementById('waRaw').value.trim();
+      if (!raw) return;
+
+      const hdr = raw.match(/\[(\d{1,2}\/\d{1,2})\s+(\d{1,2}[:.]\d{2})\]/);
+      const thn = new Date().getFullYear();
+      const tglHdr = hdr ? `${hdr[1]}/${thn}` : '';
+      const jamHdr = hdr ? hdr[2] : '-';
+      const lower = raw.toLowerCase();
+
+      let jenis = 'Maintenance';
+      if (lower.includes('psb broadband') || lower.includes('action report psb')) {
+        jenis = 'PSB';
+      } else if (lower.includes('jenis: odp') || lower.includes('jenis : odp') || lower.includes('id odp ije')) {
+        jenis = 'Taging';
+      } else if (lower.includes('hanya kunjungan') || lower.includes('dismantle') || lower.includes('aktif kembali') || lower.includes('an :')) {
+        jenis = 'After Sales';
+      }
+
+      let row = {
+        no: rows.length + 1,
+        tanggal: tglHdr || new Date().toLocaleDateString('id-ID'),
+        waktu: jamHdr,
+        idPelanggan: '-',
+        namaPelanggan: '-',
+        koordinat: '-',
+        noHp: '-',
+        jenisLayanan: jenis,
+        detailAktivitas: '-',
+        status: 'Done',
+        material: '-',
+        kendala: '-',
+        action: '-'
+      };
+
+      if (jenis === 'Maintenance' || jenis === 'PSB') {
+        const ticket = pick(raw, /Ticket\s*:\s*([^\n\r]+)/i);
+        const cid = pick(raw, /CID\s*:\s*([^\n\r]+)/i);
+        const tglRaw = pick(raw, /Tanggal\s*:\s*([^\n\r]+)/i);
+        const nama = pick(raw, /Nama\s*Pelanggan\s*:\s*([^\n\r]+)/i);
+        const koord = pick(raw, /Koordinat\s*client\s*:\s*([^\n\r]+)/i);
+        const kendala = pick(raw, /Kendala\s*:\s*([^\n\r]+)/i);
+        const action = pick(raw, /action\s*:\s*([^\n\r]+)/i);
+        const ket = pick(raw, /Keterangan\s*:\s*([^\n\r]+)/i);
+
+        row.tanggal = formatTanggalIndo(tglRaw) || row.tanggal;
+        row.idPelanggan = `${cid || '-'} | ${ticket || '-'}`;
+        row.namaPelanggan = nama || '-';
+        row.koordinat = koord || '-';
+        row.status = ket || 'Done';
+        row.material = pickMaterial(raw);
+
+        if (jenis === 'Maintenance') {
+          row.kendala = kendala || '-';
+          row.action = action || '-';
+          row.detailAktivitas = action || 'Maintenance';
+        } else {
+          row.detailAktivitas = 'PSB Broadband';
+          row.action = 'Pemasangan baru';
+        }
+      } else if (jenis === 'After Sales') {
+        row.idPelanggan = pick(raw, /ID\s*:\s*([^\n\r]+)/i) || '-';
+        row.namaPelanggan = pick(raw, /An\s*:\s*([^\n\r]+)/i) || '-';
+        row.detailAktivitas = pick(raw, /Keterangan\s*:\s*([^\n\r]+)/i) || 'Hanya kunjungan';
+        row.action = pick(raw, /note\s*:\s*([^\n\r]+)/i) || pick(raw, /Alamat\s*:\s*([^\n\r]+)/i) || '-';
+      } else {
+        const idOdp = pick(raw, /ID\s*ODP\s*IJE\s*Baru\s*:\s*([^\n\r]+)/i) || pick(raw, /ID\s*ODP\s*PLB\s*:\s*([^\n\r]+)/i) || '-';
+        const splitter = pick(raw, /Splitter\s*:\s*([^\n\r]+)/i);
+        const note = pick(raw, /Note\s*:\s*([^\n\r]+)/i);
+        row.idPelanggan = idOdp;
+        row.namaPelanggan = 'Pelabelan ODP';
+        row.koordinat = pick(raw, /Koordinat\s*Aktual\s*:\s*([^\n\r]+)/i) || '-';
+        row.detailAktivitas = 'Pelabelan ODP';
+        row.action = `Splitter ${splitter || '-'}${note ? ' - ' + note : ''}`;
+      }
+
+      rows.push(row);
+      localStorage.setItem(DATA_KEY, JSON.stringify(rows));
+
+      document.getElementById('waRaw').value = '';
+      const ok = document.getElementById('okMsg');
+      ok.innerText = `Masuk ke baris #${row.no} (${row.jenisLayanan}).`;
+      ok.style.display = 'block';
+
+      renderTableAndCharts();
+    }
+
+    function initCharts() {
+      const labels = ['Maintenance', 'PSB', 'After Sales', 'Taging'];
+      const colors = ['#0B2559', '#F5A623', '#1D4ED8', '#FBBF24'];
+
+      pieChart = new Chart(document.getElementById('pieChart'), {
+        type: 'pie',
+        data: { labels, datasets: [{ data: [0, 0, 0, 0], backgroundColor: colors }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      barChart = new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Jumlah', data: [0, 0, 0, 0], backgroundColor: colors }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
+      lineChart = new Chart(document.getElementById('lineChart'), {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Total Kumulatif',
+            data: [],
+            borderColor: '#0B2559',
+            backgroundColor: 'rgba(245, 166, 35, 0.25)',
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+    }
+
+    function renderTableAndCharts() {
+      const tbody = document.getElementById('rekapBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; color:#64748B;">Belum ada data laporan. Tempel teks WA di atas.</td></tr>';
+      } else {
+        tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td>${r.no}</td>
+            <td>${r.tanggal}</td>
+            <td>${r.waktu}</td>
+            <td>${r.idPelanggan}</td>
+            <td>${r.namaPelanggan}</td>
+            <td>${r.koordinat}</td>
+            <td>${r.noHp}</td>
+            <td><b>${r.jenisLayanan}</b></td>
+            <td>${r.detailAktivitas}</td>
+            <td>${r.status}</td>
+            <td>${r.material}</td>
+            <td>${r.kendala}</td>
+            <td>${r.action}</td>
+          </tr>
+        `).join('');
+      }
+
+      const counts = { Maintenance: 0, PSB: 0, 'After Sales': 0, Taging: 0 };
+      rows.forEach(r => { if (counts[r.jenisLayanan] !== undefined) counts[r.jenisLayanan]++; });
+      const vals = [counts.Maintenance, counts.PSB, counts['After Sales'], counts.Taging];
+
+      pieChart.data.datasets[0].data = vals;
+      pieChart.update();
+
+      barChart.data.datasets[0].data = vals;
+      barChart.update();
+
+      lineChart.data.labels = rows.map(r => `#${r.no}`);
+      lineChart.data.datasets[0].data = rows.map((_, i) => i + 1);
+      lineChart.update();
+    }
+
+    function salinTabel() {
+      if (!rows.length) return alert('Belum ada data untuk disalin.');
+      const headers = ['No','Tanggal','Waktu','ID / Ticket','Nama Pelanggan','Koordinat','No. HP','Jenis Layanan','Detail Aktivitas','Status','Material','Kendala','Action'];
+      const lines = [
+        headers.join('\t'),
+        ...rows.map(r => [r.no, r.tanggal, r.waktu, r.idPelanggan, r.namaPelanggan, r.koordinat, r.noHp, r.jenisLayanan, r.detailAktivitas, r.status, r.material, r.kendala, r.action].join('\t'))
+      ];
+      navigator.clipboard?.writeText(lines.join('\n'));
+      alert('Tabel berhasil disalin (bisa langsung di-paste ke Spreadsheet).');
+    }
+
+    function hapusSemua() {
+      if (!confirm('Hapus semua data rekap?')) return;
+      rows = [];
+      localStorage.removeItem(DATA_KEY);
+      renderTableAndCharts();
+    }
+  </script>
+</body>
+</html>
